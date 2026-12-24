@@ -95,7 +95,7 @@ class MessageService : Service() {
     private fun advertise() {
         val nsd = getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
         val info = NsdServiceInfo().apply {
-            serviceName = "Universal Remote TV"
+            serviceName = "Sharma Remote TV"
             serviceType = SERVICE_TYPE
             port = PORT
         }
@@ -114,14 +114,14 @@ class MessageService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Messages from phone", NotificationManager.IMPORTANCE_MIN))
             return Notification.Builder(this, CHANNEL)
-                .setContentTitle("Universal Remote TV")
+                .setContentTitle("Sharma Remote TV")
                 .setContentText("Ready for messages from your phone")
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
                 .build()
         }
         @Suppress("DEPRECATION")
         return Notification.Builder(this)
-            .setContentTitle("Universal Remote TV")
+            .setContentTitle("Sharma Remote TV")
             .setSmallIcon(android.R.drawable.stat_notify_chat)
             .build()
     }

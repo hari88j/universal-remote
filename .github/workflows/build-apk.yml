@@ -68,9 +68,10 @@ jobs:
           # keeps https://github.com/<owner>/<repo>/releases/latest/download/<file> pointing at it.
           TAG="build-${GITHUB_RUN_NUMBER}"
           NOTES="Built from ${GITHUB_SHA::7}. Phone: UniversalRemote.apk. TV helper (on-screen messages): UniversalRemote-TV.apk."
+          cp dist/UniversalRemote.apk dist/SharmaRemote.apk
           publish() {
-            gh release create "$TAG" dist/UniversalRemote.apk dist/UniversalRemote-TV.apk \
-              --target "$GITHUB_SHA" --latest --title "Universal Remote (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES"
+            gh release create "$TAG" dist/SharmaRemote.apk dist/UniversalRemote.apk dist/UniversalRemote-TV.apk \
+              --target "$GITHUB_SHA" --latest --title "Sharma Remote (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES"
           }
           publish 2>&1 | tee publish.log || { while IFS= read -r l; do echo "::error::$l"; done < publish.log; exit 1; }
         env:

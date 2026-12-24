@@ -244,7 +244,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ on-screen messages
 
     /**
-     * Shows [text] as a pop-up on the TV. Needs the "Universal Remote TV" helper app
+     * Shows [text] as a pop-up on the TV. Needs the "Sharma Remote TV" helper app
      * running on the TV (Android TV / Google TV / Fire TV), which listens on port 7890.
      */
     fun sendMessage(text: String, fullScreen: Boolean, seconds: Int) {
@@ -271,7 +271,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: java.net.ConnectException) {
-                say("Install and open the Universal Remote TV app on ${s.device.name} first.")
+                say("Install and open the Sharma Remote TV app on ${s.device.name} first.")
             } catch (e: Exception) {
                 say("Couldn't reach the TV app on ${s.device.name}. Is it installed and open once?")
             }
@@ -442,7 +442,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** The name the TV shows when it asks whether to allow this phone. */
-        const val CLIENT_NAME = "Universal Remote"
+        const val CLIENT_NAME = "Sharma Remote"
 
         /** Port the TV helper app listens on. */
         const val TV_HELPER_PORT = 7890

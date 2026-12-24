@@ -145,7 +145,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
 
         item {
             Text(
-                "Universal Remote 3.0",
+                "Sharma Remote 3.0",
                 style = MaterialTheme.typography.bodySmall,
                 color = c.tertiaryLabel,
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),

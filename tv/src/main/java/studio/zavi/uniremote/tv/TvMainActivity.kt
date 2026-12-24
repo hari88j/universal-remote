@@ -37,7 +37,7 @@ class TvMainActivity : Activity() {
                 intArrayOf(Color.rgb(5, 7, 13), Color.rgb(22, 18, 48)),
             )
         }
-        root.addView(text("Universal Remote TV", 40f, bold = true))
+        root.addView(text("Sharma Remote TV", 40f, bold = true))
         root.addView(text("Messages from your phone will pop up on this screen.", 20f, alpha = 190).apply {
             setPadding(0, dp(8), 0, dp(28))
         })
@@ -53,7 +53,7 @@ class TvMainActivity : Activity() {
             MessageService.start(
                 this,
                 Intent(this, MessageService::class.java)
-                    .putExtra(MessageService.EXTRA_TEXT, "Hello from Universal Remote 👋")
+                    .putExtra(MessageService.EXTRA_TEXT, "Hello from Sharma Remote 👋")
                     .putExtra(MessageService.EXTRA_SECONDS, 5),
             )
         })
