@@ -372,9 +372,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     "missing" -> return@launch say("${app.name} is not installed on ${s.device.name}.")
                     "permission" -> return@launch say("On the TV, open Sharma Remote TV and allow display over other apps.")
                     else -> {
-                        // No helper (or an old one): try the normal way and say how to fix it.
+                        // No helper on the TV: open it the normal way.
                         s.controller.launch(app)
-                        if (pkg.isNotEmpty()) say("If it did not open, install the new Sharma Remote TV app on the TV.")
                     }
                 }
                 if (active?.device?.id == s.device.id) _recentApps.value = recentStore.add(s.device.id, app)
