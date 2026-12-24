@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.provider.Settings
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -81,6 +82,13 @@ class MessageService : Service() {
                 socket.soTimeout = 5000
                 val line = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8)).readLine() ?: return
                 val msg = Json.parseToJsonElement(line) as? JsonObject ?: return
+                val pkg = (msg["launch"] as? JsonPrimitive)?.contentOrNull
+                if (pkg != null) {
+                    val label = (msg["label"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                    socket.getOutputStream().write((openApp(pkg, label) + "\n").toByteArray())
+                    socket.getOutputStream().flush()
+                    return
+                }
                 val text = (msg["text"] as? JsonPrimitive)?.contentOrNull?.take(500) ?: return
                 val seconds = ((msg["seconds"] as? JsonPrimitive)?.intOrNull ?: 8).coerceIn(2, 60)
                 val style = (msg["style"] as? JsonPrimitive)?.contentOrNull ?: "banner"
@@ -89,6 +97,30 @@ class MessageService : Service() {
                 socket.getOutputStream().flush()
             }
         }
+    }
+
+    /** Opens an installed TV app. Replies "ok", "missing", "permission" or "failed". */
+    private fun openApp(pkg: String, label: String): String {
+        // Android 10+ only lets a background app open others if it may draw over apps.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Settings.canDrawOverlays(this)) return "permission"
+        val intent = launchIntent(pkg) ?: findByName(label)?.let { launchIntent(it) } ?: return "missing"
+        return runCatching {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            "ok"
+        }.getOrDefault("failed")
+    }
+
+    private fun launchIntent(pkg: String): Intent? =
+        packageManager.getLeanbackLaunchIntentForPackage(pkg) ?: packageManager.getLaunchIntentForPackage(pkg)
+
+    /** Some TVs ship an app under another package name, so match on the name on screen too. */
+    private fun findByName(label: String): String? {
+        val wanted = label.substringAfterLast(' ').lowercase()
+        if (wanted.length < 4) return null
+        return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)
+            .flatMap { packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(it), 0) }
+            .firstOrNull { it.loadLabel(packageManager).toString().lowercase().contains(wanted) }
+            ?.activityInfo?.packageName
     }
 
     /** Lets the phone find this TV automatically. */

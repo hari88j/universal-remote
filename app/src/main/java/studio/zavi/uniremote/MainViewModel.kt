@@ -278,6 +278,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Asks the TV helper app to open [pkg]. Null if the helper can't be reached or is old. */
+    private suspend fun askHelperToOpen(ip: String, pkg: String, label: String): String? = withContext(Dispatchers.IO) {
+        val line = kotlinx.serialization.json.buildJsonObject {
+            put("launch", kotlinx.serialization.json.JsonPrimitive(pkg))
+            put("label", kotlinx.serialization.json.JsonPrimitive(label))
+        }.toString() + "\n"
+        runCatching {
+            java.net.Socket().use { sock ->
+                sock.connect(java.net.InetSocketAddress(ip, TV_HELPER_PORT), 1500)
+                sock.soTimeout = 4000
+                sock.getOutputStream().write(line.toByteArray(Charsets.UTF_8))
+                sock.getOutputStream().flush()
+                sock.getInputStream().bufferedReader().readLine()
+            }
+        }.getOrNull()
+    }
+
     // ------------------------------------------------------------------ live typing
 
     private var liveSent = ""
@@ -348,7 +365,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = active ?: return
         viewModelScope.launch {
             try {
-                s.controller.launch(app)
+                val pkg = app.id.substringAfter("market://launch?id=", "")
+                val reply = if (pkg.isEmpty()) null else askHelperToOpen(s.device.ip, pkg, app.name)
+                when (reply) {
+                    "ok" -> {}
+                    "missing" -> return@launch say("${app.name} is not installed on ${s.device.name}.")
+                    "permission" -> return@launch say("On the TV, open Sharma Remote TV and allow display over other apps.")
+                    else -> {
+                        // No helper (or an old one): try the normal way and say how to fix it.
+                        s.controller.launch(app)
+                        if (pkg.isNotEmpty()) say("If it did not open, install the new Sharma Remote TV app on the TV.")
+                    }
+                }
                 if (active?.device?.id == s.device.id) _recentApps.value = recentStore.add(s.device.id, app)
             } catch (e: CancellationException) {
                 throw e
