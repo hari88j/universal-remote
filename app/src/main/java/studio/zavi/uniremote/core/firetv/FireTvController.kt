@@ -170,6 +170,7 @@ class FireTvController(
             "com.amazon.firetv.youtube" to "YouTube",
             "com.google.android.youtube.tv" to "YouTube",
             "in.startv.hotstar" to "JioHotstar",
+            "com.graymatrix.did" to "ZEE5",
             "com.spotify.tv.android" to "Spotify",
             "com.disney.disneyplus" to "Disney+",
             "com.jio.media.ondemand" to "JioCinema",
