@@ -361,10 +361,10 @@ class AndroidTvController(
             TvApp("https://www.netflix.com/title", "Netflix"),
             TvApp("https://app.primevideo.com", "Prime Video"),
             TvApp("https://www.hotstar.com", "JioHotstar"),
-            TvApp("https://www.zee5.com", "ZEE5"),
+            TvApp("market://launch?id=com.graymatrix.did", "ZEE5"),
             TvApp("market://launch?id=tv.airtel.xstream.tvapp", "Airtel Xstream"),
             TvApp("https://music.youtube.com", "YouTube Music"),
-            TvApp("https://open.spotify.com", "Spotify"),
+            TvApp("market://launch?id=com.spotify.tv.android", "Spotify"),
             TvApp("https://www.disneyplus.com", "Disney+"),
         )
     }
